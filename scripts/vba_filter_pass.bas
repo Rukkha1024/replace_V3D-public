@@ -1,12 +1,11 @@
 Attribute VB_Name = "modFilterPass"
 '================================================================
-' modFilterPass - platform 시트에 filter_pass 컬럼 생성
+' modFilterPass - add a filter_pass column to the platform sheet
 '
-' 02_apply_post_filter_from_meta.py 의 _apply_filter 로직을
-' VBA로 구현한 매크로.
-' - 기본 UpdateFilterPass 는 young(<30) 기준 filter_pass 를 기록
-' - report_meta_inform_mixed 용 old group 은 age > 50 기준 subject set을
-'   별도로 계산해서 사용
+' Implements the _apply_filter logic from 02_apply_post_filter_from_meta.py.
+' - UpdateFilterPass records filter_pass for the young group (age < 30).
+' - report_meta_inform_mixed computes a separate subject set for the old group
+'   (age > 50).
 '================================================================
 Option Explicit
 
@@ -36,7 +35,7 @@ Private Sub UpdateFilterPassCore(ByVal silent As Boolean)
     On Error GoTo 0
 
     If wsPlatform Is Nothing Or wsMeta Is Nothing Then
-        MsgBox "platform 또는 meta 시트를 찾을 수 없습니다.", vbCritical
+        MsgBox "Could not find the platform or meta sheet.", vbCritical
         Exit Sub
     End If
 
@@ -68,10 +67,10 @@ Private Sub UpdateFilterPassCore(ByVal silent As Boolean)
     Application.ScreenUpdating = True
 
     If Not silent Then
-        MsgBox "filter_pass 완료!" & vbCrLf & _
-               "기준: young (<30)" & vbCrLf & _
-               "컬럼: " & Split(wsPlatform.Cells(1, colFilterPass).Address, "$")(1) & vbCrLf & _
-               "TRUE: " & cntTrue & " / 전체: " & (lastRow - 1), vbInformation
+        MsgBox "filter_pass completed." & vbCrLf & _
+               "Rule: young (age < 30)" & vbCrLf & _
+               "Column: " & Split(wsPlatform.Cells(1, colFilterPass).Address, "$")(1) & vbCrLf & _
+               "TRUE: " & cntTrue & " / Total: " & (lastRow - 1), vbInformation
     End If
 
 End Sub

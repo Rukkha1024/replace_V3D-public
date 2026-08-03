@@ -2332,19 +2332,19 @@ def render_gif(
 
         if step_vis in ("bos_phase", "phase_bos") and step_onset_idx is not None:
             if idx == step_onset_idx:
-                # 정확히 step_onset 프레임: 강한 빨강으로 flash
+                # At the step-onset frame, flash the BoS in strong red.
                 bos_rect.set_facecolor("tomato")
                 bos_rect.set_edgecolor("red")
                 bos_rect.set_alpha(0.65)
                 bos_rect.set_linewidth(3.0)
             elif idx > step_onset_idx:
-                # step_onset 이후: 주황색 유지
+                # After step onset, keep the BoS orange.
                 bos_rect.set_facecolor("moccasin")
                 bos_rect.set_edgecolor("tab:orange")
                 bos_rect.set_alpha(0.40)
                 bos_rect.set_linewidth(2.0)
             else:
-                # step_onset 이전: 기본 파란색
+                # Before step onset, use the default blue.
                 bos_rect.set_facecolor("lightskyblue")
                 bos_rect.set_edgecolor("tab:blue")
                 bos_rect.set_alpha(0.25)
@@ -2657,7 +2657,7 @@ def render_one_trial(
     if verbose:
         print(f"GIF outputs: step_vis={step_vis}, bos_mode=freeze/live, cop_source={config.cop_source}")
     for sv in vis_list:
-        # step_vis 템플릿 모드는 live만 렌더링 (freeze는 기존 none 모드에서 사용)
+        # Step-visualization templates render live BoS only; the none mode also renders frozen BoS.
         bos_modes_for_sv = GIF_BOS_MODES if sv == "none" else ("live",)
         for bos_mode in bos_modes_for_sv:
             if sv == "none":

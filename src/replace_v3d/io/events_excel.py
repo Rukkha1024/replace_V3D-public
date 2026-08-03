@@ -199,7 +199,7 @@ def resolve_subject_from_token(
     Resolution order:
     1) token matches `platform.subject`
     2) token matches a subject column name in `meta`
-    3) `meta` alias row (row key includes `이니셜|initial|alias|code|id`) matches token
+    3) `meta` alias row (row key includes `initial|alias|code|id`) matches token
     4) `transpose_meta` alias column (column name includes above keywords) matches token
     """
     token = str(subject_token).strip()
@@ -229,7 +229,7 @@ def resolve_subject_from_token(
         if "subject" in df_meta.columns:
             keys = df_meta["subject"].astype(str).str.strip()
             alias_mask = keys.str.contains(
-                r"(?:이니셜|initial|alias|code|\bid\b)",
+                r"(?:initial|alias|code|\bid\b)",
                 case=False,
                 regex=True,
                 na=False,
@@ -258,7 +258,7 @@ def resolve_subject_from_token(
                 col_str = str(col)
                 if col_str == "subject":
                     continue
-                if not re.search(r"(?:이니셜|initial|alias|code|\bid\b)", col_str, flags=re.IGNORECASE):
+                if not re.search(r"(?:initial|alias|code|\bid\b)", col_str, flags=re.IGNORECASE):
                     continue
                 alias_values = df_transposed[col].astype(str).map(_normalize_token)
                 matched = df_transposed[alias_values == token_norm]
@@ -279,7 +279,7 @@ def load_subject_leg_length_cm(
     *,
     meta_sheet: str = "meta",
     transpose_sheet: str = "transpose_meta",
-    row_key: str = "다리길이",
+    row_key: str = "leg_length_cm",
 ) -> Optional[float]:
     """Load leg length in cm used for xCOM calculation."""
     xlsm_path = str(Path(event_xlsm).resolve())
@@ -316,12 +316,12 @@ def load_subject_body_mass_kg(
     event_xlsm: str | Path,
     subject: str,
     sheet_name: str = "meta",
-    row_key: str = "몸무게",
+    row_key: str = "body_mass_kg",
 ) -> Optional[float]:
     """Load subject body mass (kg) from `perturb_inform.xlsm`.
 
     The repo's `perturb_inform.xlsm` uses a wide format `meta` sheet:
-      - Column `subject`: metadata key labels (e.g., 성별/나이/키/몸무게)
+      - Column `subject`: metadata key labels (e.g., sex/age/height_cm/body_mass_kg)
       - Each remaining column is a subject identifier (e.g., S001)
 
     Returns None if the sheet/row/subject column is missing.

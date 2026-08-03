@@ -13,7 +13,7 @@ import pandas as pd
 import polars as pl
 
 
-_DOMINANT_SOURCE_COL = "주손 or 주발"
+_DOMINANT_SOURCE_COL = "dominant_side"
 _DOMINANCE_META_COLS = ["dominant_side", "non_dominant_side"]
 _LOWER_LIMB_SEGMENTS = ("Hip", "Knee", "Ankle")
 _UPPER_BODY_JOINTS = ("Trunk", "Neck")
@@ -190,9 +190,9 @@ def _normalize_dominant_side_value(value: object) -> str | None:
     if value is None:
         return None
     text = str(value).strip().upper()
-    if text in {"R", "RIGHT", "오른쪽", "오른발", "우"}:
+    if text in {"R", "RIGHT"}:
         return "R"
-    if text in {"L", "LEFT", "왼쪽", "왼발", "좌"}:
+    if text in {"L", "LEFT"}:
         return "L"
     if text in {"", "NAN", "NONE", "NULL"}:
         return None
@@ -251,12 +251,6 @@ def _add_polars_dominance_aliases(df: pl.DataFrame) -> pl.DataFrame:
             {
                 "RIGHT": "R",
                 "LEFT": "L",
-                "오른쪽": "R",
-                "오른발": "R",
-                "우": "R",
-                "왼쪽": "L",
-                "왼발": "L",
-                "좌": "L",
             }
         )
         .alias("dominant_side")

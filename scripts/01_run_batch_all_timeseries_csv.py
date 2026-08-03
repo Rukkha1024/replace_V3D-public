@@ -113,23 +113,23 @@ def _load_meta_with_age_group(event_xlsm: Path) -> pl.DataFrame:
 
     transposed = meta_wide.select(subject_cols).transpose(include_header=False)
     transposed.columns = items
-    if "나이" not in transposed.columns or "주손 or 주발" not in transposed.columns:
-        raise ValueError("meta transpose is missing one of required columns: 나이, 주손 or 주발")
+    if "age" not in transposed.columns or "dominant_side" not in transposed.columns:
+        raise ValueError("meta transpose is missing one of required columns: age, dominant_side")
 
     return (
         transposed.with_columns(pl.Series("subject", subject_cols))
         .with_columns(
             pl.col("subject").cast(pl.Utf8).str.strip_chars(),
-            pl.col("나이").cast(pl.Int32, strict=False).alias("나이"),
-            pl.col("주손 or 주발").cast(pl.Utf8, strict=False).str.strip_chars().str.to_uppercase().alias("주손 or 주발"),
+            pl.col("age").cast(pl.Int32, strict=False).alias("age"),
+            pl.col("dominant_side").cast(pl.Utf8, strict=False).str.strip_chars().str.to_uppercase().alias("dominant_side"),
         )
         .with_columns(
-            pl.when(pl.col("나이") < 30)
+            pl.when(pl.col("age") < 30)
             .then(pl.lit("young"))
             .otherwise(pl.lit("old"))
             .alias("age_group")
         )
-        .select(["subject", "age_group", "주손 or 주발"])
+        .select(["subject", "age_group", "dominant_side"])
     )
 
 
@@ -169,7 +169,7 @@ def _build_trial_meta_table(event_xlsm: Path) -> pl.DataFrame:
     meta = _load_meta_with_age_group(event_xlsm)
     trial_meta = (
         platform.join(meta, on="subject", how="left")
-        .select(["subject", "velocity", "trial", "age_group", "주손 or 주발", "step_TF", "state", "filter_pass"])
+        .select(["subject", "velocity", "trial", "age_group", "dominant_side", "step_TF", "state", "filter_pass"])
         .drop_nulls(["subject", "velocity", "trial"])
         .unique()
         .sort(["subject", "velocity", "trial"])
@@ -1446,7 +1446,6 @@ def main() -> None:
         )
         trial_meta_lookup[trial_key] = {
             "age_group": row["age_group"],
-            "주손 or 주발": row["주손 or 주발"],
             "dominant_side": row["dominant_side"],
             "non_dominant_side": row["non_dominant_side"],
             "step_TF": row["step_TF"],

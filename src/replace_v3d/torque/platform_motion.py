@@ -110,7 +110,7 @@ def _read_marker_xyx_from_csv(path: Path) -> tuple[np.ndarray, np.ndarray]:
         ]
     )
 
-    # Force plate axis_map이 X를 반전("-X")하므로 marker도 동일하게 반전
+    # The force-plate axis map flips X ("-X"), so apply the same flip to the marker.
     xyz[:, 0] *= -1
 
     finite_mask = np.isfinite(frame) & np.all(np.isfinite(xyz), axis=1)

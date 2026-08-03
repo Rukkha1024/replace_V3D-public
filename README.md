@@ -29,6 +29,8 @@ This repository is a public, code-only release. It does not include raw experime
 replace_V3D-public/
 ├── main.py
 ├── config.yaml
+├── docs/
+│   └── workbook-schema.md
 ├── examples/
 │   └── generate_synthetic_trial.py
 ├── scripts/
@@ -63,6 +65,8 @@ Running the complete pipeline requires the following inputs, which users must ob
 | Platform-motion CSV | `data/find_marker_velocity/` | Input for generating platform-displacement templates |
 
 These paths are excluded by `.gitignore`. Do not commit actual input files to the public repository.
+
+The event workbook must follow the English-only field contract in [`docs/workbook-schema.md`](docs/workbook-schema.md). Legacy workbooks with non-English metadata keys must be migrated before use.
 
 ## 6. Usage
 

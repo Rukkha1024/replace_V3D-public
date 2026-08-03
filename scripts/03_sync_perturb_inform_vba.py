@@ -57,7 +57,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--reference",
         type=Path,
-        default=root / "data" / "perturb_inform - 복사본.xlsm",
+        default=root / "data" / "perturb_inform - copy.xlsm",
         help="Reference workbook for MD5 comparison.",
     )
     parser.add_argument(
@@ -210,7 +210,7 @@ def validate_workbook(book: xw.Book) -> dict:
 
     platform_values = platform.used_range.value
     if not isinstance(platform_values, list) or not platform_values:
-        raise RuntimeError("platform 시트가 비어 있습니다.")
+        raise RuntimeError("The platform sheet is empty.")
     headers = platform_values[0]
     filter_idx = headers.index("filter_pass")
     subject_idx = headers.index("subject")
@@ -237,12 +237,12 @@ def validate_workbook(book: xw.Book) -> dict:
     young_n = report.range("B3").value
     old_n = report.range("B4").value
     if total_n is None:
-        raise RuntimeError("report_meta_inform_mixed!B2 값이 비어 있습니다.")
+        raise RuntimeError("report_meta_inform_mixed!B2 is empty.")
     if young_n is None or old_n is None:
-        raise RuntimeError("report_meta_inform_mixed 인구통계 N 값이 비어 있습니다.")
+        raise RuntimeError("The demographic N value in report_meta_inform_mixed is empty.")
     if float(total_n) != float(young_n) + float(old_n):
         raise RuntimeError(
-            f"report_meta_inform_mixed N 불일치: total={total_n}, young={young_n}, old={old_n}"
+            f"report_meta_inform_mixed N mismatch: total={total_n}, young={young_n}, old={old_n}"
         )
 
     summary = {

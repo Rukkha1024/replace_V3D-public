@@ -40,6 +40,7 @@ FORBIDDEN_SUFFIXES = {
 CONTENT_PATTERNS = {
     "absolute user path": re.compile(r"(?:/home/|/mnt/c/Users/|[A-Za-z]:\\\\Users\\\\)"),
     "dated participant filename": re.compile(r"\b\d{6}_[^/\s]+_(?:perturb|static)\b", re.IGNORECASE),
+    "Hangul text": re.compile(r"[\uac00-\ud7a3]"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "GitHub token": re.compile(r"(?:gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})"),
     "OpenAI token": re.compile(r"\bsk-[A-Za-z0-9_-]{20,}"),
@@ -66,13 +67,13 @@ def main() -> int:
             violations.append(f"forbidden root: {relative}")
         if path.suffix.lower() in FORBIDDEN_SUFFIXES:
             violations.append(f"forbidden suffix: {relative}")
-        if relative == Path("scripts/check_public_release.py"):
-            continue
         try:
             text = path.read_text(encoding="utf-8-sig")
         except (UnicodeDecodeError, OSError):
             continue
         for label, pattern in CONTENT_PATTERNS.items():
+            if relative == Path("scripts/check_public_release.py") and label != "Hangul text":
+                continue
             if pattern.search(text):
                 violations.append(f"{label}: {relative}")
 
