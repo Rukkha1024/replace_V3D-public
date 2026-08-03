@@ -1,0 +1,441 @@
+﻿signal_processing:
+  linear_velocity_lowpass:
+    enabled: true
+    cutoff_hz: 6
+    order: 4
+  forceplate_lowpass:
+    enabled: true
+    cutoff_hz: 6
+    order: 4
+    apply_to: ["force", "moment"]
+    stage: "native_analog_after_inertial_subtract"
+  joint_angular_kinematics:
+    enabled: true
+    cutoff_hz: 6
+    order: 4
+    sequence: smooth_each_stage
+
+xcom:
+  static_window_frames: 10
+  include_onset_frame: false
+
+forceplate:
+  analysis:
+    # Use any explicit forceplate subset for inverse dynamics.
+    # Examples: [fp1], [fp3], [fp1, fp3], [fp1, fp2, fp3]
+    use_for_inverse_dynamics: [fp3]
+    force_assignment:
+      cop_distance_threshold_m: 0.2
+      remove_incomplete_assignments: true
+      require_segment_projection_on_plate: true
+      log_assignment_summary: true
+    inertia:
+      model: "per_segment_rog_v1"
+  platform_motion:
+    enabled: true
+    marker_velocity_dir: data/find_marker_velocity
+    event_xlsm_source: data/perturb_inform.xlsm
+    travel_distance_m: 0.10
+    selection_policy: exact_then_velocity_template
+    strict_missing_template: true
+    export_debug_columns: false
+    display_rotation_is_plot_only: true
+    normalize_to_travel_distance: true
+  coordination:
+    fp1:
+      enabled: false
+      corners:
+        corner0: null
+        corner1: null
+        corner2: null
+        corner3: null
+    fp2:
+      enabled: false
+      corners:
+        corner0: null
+        corner1: null
+        corner2: null
+        corner3: null
+    fp3:
+      enabled: true
+      units: mm
+      axis_map: ["-X", "Z", "Y"]
+      corners:
+        corner0: [1189.321, 157.76, 676.141]
+        corner1: [1189.321, 157.76, 276.141]
+        corner2: [1789.321, 157.76, 276.141]
+        corner3: [1789.321, 157.76, 676.141]
+
+plot_grid_timeseries:
+  out_dir: output/figures/grid_timeseries
+  categories:
+    - tag: mos_bos
+      title: "MOS / BOS"
+      nrows: 2
+      ncols: 2
+      figsize: [11, 8]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "MOS minDist (signed)"
+          series:
+            - col: MOS_minDist_signed
+        - row: 0
+          col: 1
+          ylabel: "MOS AP"
+          series:
+            - col: MOS_X_v3d
+        - row: 1
+          col: 0
+          ylabel: "MOS ML"
+          series:
+            - col: MOS_Y_v3d
+        - row: 1
+          col: 1
+          ylabel: "BOS area"
+          series:
+            - col: BOS_area
+
+    - tag: com_family
+      title: "COM / vCOM / platform xCOM"
+      nrows: 3
+      ncols: 3
+      figsize: [14, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "COM X"
+          series:
+            - col: COM_X
+        - row: 0
+          col: 1
+          ylabel: "COM Y"
+          series:
+            - col: COM_Y
+        - row: 0
+          col: 2
+          ylabel: "COM Z"
+          series:
+            - col: COM_Z
+        - row: 1
+          col: 0
+          ylabel: "vCOM X"
+          series:
+            - col: vCOM_X
+        - row: 1
+          col: 1
+          ylabel: "vCOM Y"
+          series:
+            - col: vCOM_Y
+        - row: 1
+          col: 2
+          ylabel: "vCOM Z"
+          series:
+            - col: vCOM_Z
+        - row: 2
+          col: 0
+          ylabel: "COM AP platform"
+          series:
+            - col: COM_X
+        - row: 2
+          col: 1
+          ylabel: "xCOM AP platform"
+          series:
+            - col: xCOM_X
+        - row: 2
+          col: 2
+          ylabel: "xCOM ML platform"
+          series:
+            - col: xCOM_Y
+
+    - tag: joint_angles_lower
+      title: "Joint Angles - Lower Extremity"
+      nrows: 3
+      ncols: 3
+      figsize: [14, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "Hip X (deg)\n(+) Flex / (-) Ext"
+          series:
+            - col: Hip_L_X_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Hip_R_X_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 0
+          col: 1
+          ylabel: "Hip Y (deg)\n(+) Add / (-) Abd"
+          series:
+            - col: Hip_L_Y_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Hip_R_Y_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 0
+          col: 2
+          ylabel: "Hip Z (deg)\n(+) IR / (-) ER"
+          series:
+            - col: Hip_L_Z_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Hip_R_Z_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 0
+          ylabel: "Knee X (deg)\n(+) Flex / (-) Ext"
+          series:
+            - col: Knee_L_X_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Knee_R_X_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 1
+          ylabel: "Knee Y (deg)\n(+) Add / (-) Abd"
+          series:
+            - col: Knee_L_Y_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Knee_R_Y_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 2
+          ylabel: "Knee Z (deg)\n(+) IR / (-) ER"
+          series:
+            - col: Knee_L_Z_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Knee_R_Z_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 0
+          ylabel: "Ankle X (deg)\n(+) Dorsi / (-) Plantar"
+          series:
+            - col: Ankle_L_X_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_X_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 1
+          ylabel: "Ankle Y (deg)\n(+) Add / (-) Abd"
+          series:
+            - col: Ankle_L_Y_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_Y_deg_abs
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 2
+          ylabel: "Ankle Z (deg)\n(+) IR / (-) ER"
+          series:
+            - col: Ankle_L_Z_deg_abs
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_Z_deg_abs
+              side: R
+              linestyle: "--"
+
+    - tag: joint_angles_upper
+      title: "Joint Angles - Trunk / Neck"
+      nrows: 2
+      ncols: 3
+      figsize: [14, 7]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "Trunk X (deg)\n(+) Flex / (-) Ext"
+          series:
+            - col: Trunk_X_deg_abs
+        - row: 0
+          col: 1
+          ylabel: "Trunk Y (deg)\n(+) Right Bend / (-) Left Bend"
+          series:
+            - col: Trunk_Y_deg_abs
+        - row: 0
+          col: 2
+          ylabel: "Trunk Z (deg)\n(+) Left Rot / (-) Right Rot"
+          series:
+            - col: Trunk_Z_deg_abs
+        - row: 1
+          col: 0
+          ylabel: "Neck X (deg)\n(+) Flex / (-) Ext"
+          series:
+            - col: Neck_X_deg_abs
+        - row: 1
+          col: 1
+          ylabel: "Neck Y (deg)\n(+) Right Bend / (-) Left Bend"
+          series:
+            - col: Neck_Y_deg_abs
+        - row: 1
+          col: 2
+          ylabel: "Neck Z (deg)\n(+) Left Rot / (-) Right Rot"
+          series:
+            - col: Neck_Z_deg_abs
+
+    - tag: forceplate_raw_template
+      title_template: "FP{fp} GRF / COP"
+      expand_from_inverse_dynamics_forceplates: true
+      mode_filter: [single_plate_strict, multi_plate_v3d]
+      nrows: 3
+      ncols: 2
+      figsize: [14, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "GRF X (N)"
+          series:
+            - col: FP{fp}_GRF_X_N_abs
+        - row: 0
+          col: 1
+          ylabel: "GRF Y (N)"
+          series:
+            - col: FP{fp}_GRF_Y_N_abs
+        - row: 1
+          col: 0
+          ylabel: "GRF Z (N)"
+          series:
+            - col: FP{fp}_GRF_Z_N_abs
+        - row: 1
+          col: 1
+          ylabel: "COP X (m)"
+          series:
+            - col: FP{fp}_COP_X_m
+        - row: 2
+          col: 0
+          ylabel: "COP Y (m)"
+          series:
+            - col: FP{fp}_COP_Y_m
+        - row: 2
+          col: 1
+          ylabel: "ContactValid"
+          series:
+            - col: FP{fp}_ContactValid
+
+    - tag: joint_moment_ankle_ref
+      title: "Joint Moment - Ankle (ref)"
+      mode_filter: [multi_plate_v3d]
+      nrows: 3
+      ncols: 1
+      figsize: [9, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "Ankle X (Nm)"
+          series:
+            - col: Ankle_L_ref_X_Nm
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_ref_X_Nm
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 0
+          ylabel: "Ankle Y (Nm)"
+          series:
+            - col: Ankle_L_ref_Y_Nm
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_ref_Y_Nm
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 0
+          ylabel: "Ankle Z (Nm)"
+          series:
+            - col: Ankle_L_ref_Z_Nm
+              side: L
+              linestyle: "-"
+            - col: Ankle_R_ref_Z_Nm
+              side: R
+              linestyle: "--"
+
+    - tag: joint_moment_knee_ref
+      title: "Joint Moment - Knee (ref)"
+      mode_filter: [multi_plate_v3d]
+      nrows: 3
+      ncols: 1
+      figsize: [9, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "Knee X (Nm)"
+          series:
+            - col: Knee_L_ref_X_Nm
+              side: L
+              linestyle: "-"
+            - col: Knee_R_ref_X_Nm
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 0
+          ylabel: "Knee Y (Nm)"
+          series:
+            - col: Knee_L_ref_Y_Nm
+              side: L
+              linestyle: "-"
+            - col: Knee_R_ref_Y_Nm
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 0
+          ylabel: "Knee Z (Nm)"
+          series:
+            - col: Knee_L_ref_Z_Nm
+              side: L
+              linestyle: "-"
+            - col: Knee_R_ref_Z_Nm
+              side: R
+              linestyle: "--"
+
+    - tag: joint_moment_hip_ref
+      title: "Joint Moment - Hip (ref)"
+      mode_filter: [multi_plate_v3d]
+      nrows: 3
+      ncols: 1
+      figsize: [9, 10]
+      subplots:
+        - row: 0
+          col: 0
+          ylabel: "Hip X (Nm)"
+          series:
+            - col: Hip_L_ref_X_Nm
+              side: L
+              linestyle: "-"
+            - col: Hip_R_ref_X_Nm
+              side: R
+              linestyle: "--"
+        - row: 1
+          col: 0
+          ylabel: "Hip Y (Nm)"
+          series:
+            - col: Hip_L_ref_Y_Nm
+              side: L
+              linestyle: "-"
+            - col: Hip_R_ref_Y_Nm
+              side: R
+              linestyle: "--"
+        - row: 2
+          col: 0
+          ylabel: "Hip Z (Nm)"
+          series:
+            - col: Hip_L_ref_Z_Nm
+              side: L
+              linestyle: "-"
+            - col: Hip_R_ref_Z_Nm
+              side: R
+              linestyle: "--"
+
+# Aggregation export: keep trials even when subject static C3D is absent.
+joint_angles:
+  upper_body_static_reference:
+    require_static_c3d: false

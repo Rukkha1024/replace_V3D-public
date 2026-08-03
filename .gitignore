@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Editors and local tooling
+.vscode/
+.idea/
+.agents/
+.claude/
+
+# Raw and derived research data
+data/
+output/
+outputs/
+analysis/
+archive/
+Archive/
+
+# Dataset and generated artifact formats
+*.c3d
+*.trc
+*.mot
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.xlsx
+*.xls
+*.xlsm
+*.npz
+*.npy
+*.pkl
+*.pickle
+*.md5
+*.html
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.pdf
+
+# Local secrets and logs
+.env
+.env.*
+*.pem
+*.key
+*.log
